@@ -63,5 +63,7 @@ fails the build if a gap ever reaches the margin.
 | Rows for the window | 158,400 | 158,400 |
 | Rows that differ | | 0 against the old SQL, 0 against the rows already in PROD |
 
-DuckDB dev matched too: 31,680 rows, 0 differences against the full-history view. The 110 s
-in the table above also includes the delete and insert, and ran next to other models.
+DuckDB dev matched too: 31,680 rows, 0 differences against the full-history view.
+
+**End to end in PROD** (the deploy after the merge, 2026-11-28): the incremental model, including
+the delete and insert, took **6.8 s for 158,400 rows, down from 110 s**, about 16× faster.
