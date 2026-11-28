@@ -20,6 +20,20 @@ Catalog CSV ────┤                 └── snapshots (SCD2) ───
 Marketing CSV ──┘          DuckDB (dev) · Snowflake (prod) · orchestrated by Dagster · CI on GitHub Actions
 ```
 
+## Dashboards
+
+Three Lightdash dashboards, generated as code from the MetricFlow definitions and reading Snowflake PROD (3 years of data, Nov 2023 to Nov 2026).
+
+**There is no single Gulf weekend.** The UAE's Saturday and Sunday each take 17.8% of the week's net revenue, while Saudi Arabia and Qatar peak on Friday and Saturday. One group-wide "weekend" flag would mislabel both.
+
+<p align="center"><img src="docs/img/weekday-by-country.png" alt="Share of the week's net revenue by day, per country" width="440"></p>
+
+| Executive overview | Merchandising | Marketing & customers |
+|---|---|---|
+| [![Executive overview](docs/img/executive-overview.png)](docs/img/executive-overview.png) | [![Merchandising](docs/img/merchandising.png)](docs/img/merchandising.png) | [![Marketing and customers](docs/img/marketing.png)](docs/img/marketing.png) |
+
+KPI tiles show the last completed month against the month before. Every figure is a governed metric; see [Metrics and dashboards](#metrics-and-dashboards).
+
 ## Design docs (Phase 0)
 
 | Doc | What it covers |
@@ -29,6 +43,7 @@ Marketing CSV ──┘          DuckDB (dev) · Snowflake (prod) · orchestrate
 | [Bus matrix](docs/bus_matrix.md) | Facts × conformed dimensions, plus the grain of every fact |
 | [Source systems](docs/source_systems.md) | The five sources and the problems each one injects |
 | [Data model](docs/data_model.md) | Lineage and the star-schema ERD |
+| [Snowflake cost note](docs/cost.md) | Credits per run, clustering before/after, incremental rewrite sizes |
 | [dbt v2 comparison](docs/dbt_v2_comparison.md) | dbt 1.11 vs the Rust dbt v2 engine on this project: 7× faster parse, same build time, identical output |
 
 ## Progress
@@ -38,9 +53,9 @@ Marketing CSV ──┘          DuckDB (dev) · Snowflake (prod) · orchestrate
 - [x] **Phase 2** — dbt setup, sources, seeds, staging, SQLFluff *(17 staging models, 8 seeds, 137 tests, 13 freshness checks)*
 - [x] **Phase 3** — Snapshots, intermediate models, dimensions with contracts *(2 snapshots, 8 intermediate models, 7 contracted dimensions)*
 - [x] **Phase 4** — Fact tables, incremental models, 100+ tests *(5 facts + 1 report, 275 data tests + 4 unit tests)*
-- [x] **Phase 5** — Snowflake: RBAC, warehouses, prod build *(3 years, ~115M raw rows loaded in 71 min; full prod build 5.5 min ≈ 0.2 credits; daily run ≈ 0.17 credits. See [docs/cost.md](docs/cost.md))*
-- [ ] **Phase 6** — MetricFlow metrics, Lightdash dashboards, Dagster *(25 metrics, 4 generated metric tables, 3 dashboards as code, exposures, Dagster daily job)*
-- [ ] **Phase 7** — CI/CD, docs site, launch *(PR checks, slim CI, deploy + docs site; launch pending)*
+- [x] **Phase 5** — Snowflake: RBAC, warehouses, prod build *(3 years, ~134M raw rows loaded in 71 min; full prod build 5.5 min ≈ 0.2 credits; daily run ≈ 0.17 credits. See [docs/cost.md](docs/cost.md))*
+- [x] **Phase 6** — MetricFlow metrics, Lightdash dashboards, Dagster *(25 metrics, 4 generated metric tables, 3 dashboards as code, exposures, Dagster daily job)*
+- [x] **Phase 7** — CI/CD, docs site, launch *(PR checks, slim CI, deploy + docs site, dashboard screenshots; demo video to follow)*
 
 ## Run locally
 
