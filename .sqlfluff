@@ -34,6 +34,7 @@ pivot_by_country = {% macro pivot_by_country(c, v, prefix, agg='max') %}max({{ v
 hours_between = {% macro hours_between(a, b) %}date_diff('second', {{ a }}, {{ b }}) / 3600.0{% endmacro %}
 incremental_lookback = {% macro incremental_lookback(c, alias=None) %}{{ c }} >= current_date{% endmacro %}
 last_value_ignore_nulls = {% macro last_value_ignore_nulls(e, w) %}last_value({{ e }}) over ({{ w }}){% endmacro %}
+inventory_daily_filled = {% macro inventory_daily_filled(s, c, f=None) %}select * from {{ s }}{% endmacro %}
 
 [sqlfluff:rules:capitalisation.keywords]
 capitalisation_policy = lower

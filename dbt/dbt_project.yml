@@ -23,6 +23,10 @@ vars:
   # Incremental facts reprocess this many business days on every run. Online orders
   # arrive up to 2 days late and can be cancelled within 48h, so 3 days covers both.
   lookback_days: 3
+  # fct_inventory_daily carries stock forward from this many days of ERP reports before
+  # its lookback window on incremental runs (the longest gap seen is 1 day; a test fails
+  # if a gap reaches this)
+  inventory_carry_days: 14
   # Slim CI (target `ci`) builds incremental facts from scratch on only this many days
   ci_sample_days: 30
   # Open-ended SCD2 bounds

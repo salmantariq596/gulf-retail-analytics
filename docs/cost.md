@@ -39,10 +39,29 @@ automatic reclustering has almost nothing to do.
 | `fct_online_orders` | 27k | 13 s | 2.7M / 13 s |
 | `fct_inventory_daily` | 198k (5 days × 39.6k) | **110 s** | 41.6M / 137 s |
 
-**Tuning opportunity:** `fct_inventory_daily` rewrites only 5 days, but it costs almost as
-much as a full build. It reads `int_inventory_daily_filled`, a view that builds the full
-store × SKU × day grid and carries stock forward with a window over the whole history.
-Snowflake cannot push the 3-day filter below that window. The fix is to limit the stock rows
-read on incremental runs to a short carry-forward margin, for example the cutoff minus 14 days.
-That would take the model from about 110 s to a few seconds. It is worth about 0.03 credits a
-day, so it is noted here rather than changed.
+### Fixed: `fct_inventory_daily` incremental runs
+
+**Problem.** The model rewrote only 5 days, but cost almost as much as a full build. It read
+`int_inventory_daily_filled`, a view that builds the full store × SKU × day grid and carries
+stock forward with a window over the whole history. Snowflake cannot push the 3-day filter
+below that window, so every run computed 3 years of stock to keep 3 days.
+
+**Fix.** The gap-filling logic moved into a macro (`macros/inventory_daily_filled.sql`).
+The view still uses it over the whole history. Incremental runs of the fact call it directly
+on the lookback window plus `inventory_carry_days` (14) days of earlier ERP reports.
+
+**Why it is exact.** Stock is carried forward from the last report, so a window that starts
+14 days earlier gives the same answer as long as no store × SKU goes 14 days without one.
+The longest gap in 41.3M stock rows is 1 day. `tests/assert_stock_gaps_within_carry_window.sql`
+fails the build if a gap ever reaches the margin.
+
+**Measured on PROD, 3 years of data** (the SELECT only, result cache off, two runs each):
+
+| | Old | New |
+|---|---|---|
+| Query time | 13.1–13.6 s | 2.2–2.8 s (about 5× faster) |
+| Rows for the window | 158,400 | 158,400 |
+| Rows that differ | | 0 against the old SQL, 0 against the rows already in PROD |
+
+DuckDB dev matched too: 31,680 rows, 0 differences against the full-history view. The 110 s
+in the table above also includes the delete and insert, and ran next to other models.
