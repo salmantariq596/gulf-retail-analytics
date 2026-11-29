@@ -150,7 +150,7 @@ A pre-commit hook fails if the generated files drift from the MetricFlow definit
 |---|---|---|
 | Generic (unique, not_null, relationships, accepted_values) | 204 | Keys, joins, and code values at every layer |
 | dbt_utils / dbt_expectations | 62 | SCD2 ranges never overlap, value ranges, column pairs, and statistical drift monitors (warn) |
-| Singular | 9 | **Reconciliation**: fact totals equal POS receipt totals and online order totals. Cost on sale date, Gulf calendar facts, net revenue ≥ 0 |
+| Singular | 10 | **Reconciliation**: fact totals equal POS receipt totals and online order totals. Cost on sale date, Gulf calendar facts, net revenue ≥ 0, stock gaps shorter than the incremental carry window |
 | Unit tests | 4 | VAT split + FX + local date + cost on sale date, return matching, order lag maths, inventory gap filling |
 
 `warn` severity is used only on purpose: for known source problems handled downstream (duplicate till lines, negative stock) and for drift monitors that should alert someone without blocking a load.
